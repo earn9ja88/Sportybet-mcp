@@ -8,7 +8,21 @@ import type { RawTournament } from "../src/rawTypes.js";
 import type { SportyBetFixture, SportyBetSelection } from "../src/types.js";
 
 const fixtureFile = (name: string) => JSON.parse(readFileSync(resolve(import.meta.dirname, "fixtures", name), "utf8"));
-const fixtures = flattenFixtures((fixtureFile("fixtures.json") as { data: { tournaments: RawTournament[] } }).data.tournaments);
+
+const rawFixtures = fixtureFile("fixtures.json") as {
+  data: { tournaments: RawTournament[] };
+};
+
+// Keep test matches in the future, regardless of when tests run.
+const futureStart = Date.now() + 24 * 60 * 60 * 1000;
+
+for (const tournament of rawFixtures.data.tournaments) {
+  for (const event of tournament.events ?? []) {
+    event.estimateStartTime = futureStart;
+  }
+}
+
+const fixtures = flattenFixtures(rawFixtures.data.tournaments);
 const first = fixtures.find((f) => f.markets.some((m) => m.marketId === "1"))!;
 
 function validSelection(overrides: Partial<SportyBetSelection> = {}): SportyBetSelection {
