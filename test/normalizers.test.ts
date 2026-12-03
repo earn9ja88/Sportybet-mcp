@@ -52,6 +52,10 @@ test("fixtureToOdds emits timestamped, normalized odds lines", () => {
 
 test("normalizeBooking parses shareCode, deadline and legs", () => {
   const raw = fixtureFile("booking.json") as { data: RawBookingData };
+
+  // Keep the sample deadline valid whenever the tests run.
+  raw.data!.deadline = Date.now() + 24 * 60 * 60 * 1000;
+
   const booking = normalizeBooking(raw.data!);
   assert.match(booking.shareCode, /^[A-Z0-9]+$/);
   assert.ok(booking.shareURL.includes("shareCode="));
